@@ -15,3 +15,7 @@ verify_jwt = false
 # Prints del Sistema Interno: valida la sesión del Sistema Interno por su cuenta.
 [functions.interno-prints]
 verify_jwt = false
+
+# IA del Sistema Interno (Gemini directo): valida la sesión del Sistema Interno por su cuenta.
+[functions.interno-ia]
+verify_jwt = false

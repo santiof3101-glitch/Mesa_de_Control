@@ -47,7 +47,7 @@ async function fetchProxy(url, init, timeoutMs){
     if(callerSignal) callerSignal.removeEventListener('abort', cancel);
   }
   if(!env || !env._proxy || typeof env._proxy.ok !== 'boolean' || !Object.prototype.hasOwnProperty.call(env, 'data')){
-    const err = new Error('El servicio de IA devolvio una respuesta inesperada. Comprueba el despliegue de Apps Script.');
+    const err = new Error('El servicio de IA devolvio una respuesta inesperada. Reintenta en unos segundos.');
     err.code = 'AI_SERVICE_ERROR';
     throw err;
   }

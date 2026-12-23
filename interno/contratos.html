@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261127T191000Z">
-<script src="js/auto-update.js?v=20261127T191000Z"></script>
+<meta name="autocor-version" content="20261223T170500Z">
+<script src="js/auto-update.js?v=20261223T170500Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AUTOCOR | Contratos</title>
@@ -895,14 +895,14 @@
     .validate-toast.visible{transform:translate(0,0)}
   }
 </style>
-<script src="js/api-config.js?v=20261127T191000Z"></script>
-<script src="js/apps-script-transport.js?v=20261127T191000Z"></script>
-<script src="js/api-client.js?v=20261127T191000Z"></script>
-<script src="js/gemini-client.js?v=20261127T191000Z"></script>
-<script src="js/document-extraction.js?v=20261127T191000Z"></script>
-<script src="js/expediente.js?v=20261127T191000Z"></script>
+<script src="js/api-config.js?v=20261223T170500Z"></script>
+<script src="js/apps-script-transport.js?v=20261223T170500Z"></script>
+<script src="js/api-client.js?v=20261223T170500Z"></script>
+<script src="js/gemini-client.js?v=20261223T170500Z"></script>
+<script src="js/document-extraction.js?v=20261223T170500Z"></script>
+<script src="js/expediente.js?v=20261223T170500Z"></script>
 <style>.vc-needs-review{background:#fff7ed!important;outline:2px solid #f59e0b;border-radius:6px;padding:6px}</style>
-<link rel="stylesheet" href="js/navigation.css?v=20261127T191000Z">
+<link rel="stylesheet" href="js/navigation.css?v=20261223T170500Z">
 </head>
 <body>
 
@@ -1542,9 +1542,9 @@
 <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.50.0/build/docxtemplater.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="js/cuv-parser.js?v=20261127T191000Z"></script>
-<script src="js/contrato-templates.js?v=20261127T191000Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
-<script src="js/generador-contratos.js?v=20261127T191000Z"></script>
+<script src="js/cuv-parser.js?v=20261223T170500Z"></script>
+<script src="js/contrato-templates.js?v=20261223T170500Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
+<script src="js/generador-contratos.js?v=20261223T170500Z"></script>
 <script>
 /* ════════════════════════════════════════════════════════════════
    CONTRATOS — lógica principal
@@ -2336,7 +2336,7 @@ async function ocrFileSimpleLegacy(file, tipo){
 
 /* La API key vive en Script Properties del Apps Script (clave
    GEMINI_API_KEY). El cliente NO la conoce: todas las llamadas a
-   Gemini se enrutan por el proxy gas/script.gs (action=geminiProxy).
+   Gemini se enrutan por la función interno-ia de Supabase (conexión directa, sin Apps Script).
    No volver a poner la key en este archivo. */
 /* Modelos priorizados para la ruta gratuita con texto+imagen.
  * Fuente verificada: Google AI for Developers (pricing/rate limits),
@@ -2389,7 +2389,7 @@ const GEMINI_SESSION_KEY = 'autocor_gemini_model';
 const GEMINI_SESSION_TTL_MS = 5 * 60 * 1000;
 const GEMINI_QUOTA_COOLDOWN_MS = 10 * 60 * 1000;
 const GEMINI_ERROR_COOLDOWN_MS = 60 * 1000;
-const GEMINI_PROXY_URL = AutoCorConfig.apiUrl;
+const GEMINI_PROXY_URL = AutoCorConfig.iaUrl || AutoCorConfig.apiUrl;
 function geminiModelsUrl(){
   return GEMINI_PROXY_URL+'?action=geminiProxy&op=models';
 }
@@ -2528,7 +2528,8 @@ function fileToDataUrl(file){
 async function prepararImagenParaIA(file, tipo){
   if(!file.name.toLowerCase().endsWith('.pdf')){
     setSpinnerBar(20);
-    return fileToDataUrl(file);
+    // Fotos del celular de varios MB: se reducen a 2000 px (JPEG) antes de enviarlas a la IA.
+    return limitarPrintPegado(await fileToDataUrl(file));
   }
   const pdf = await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
   try{
@@ -2546,7 +2547,7 @@ async function prepararImagenParaIA(file, tipo){
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       await page.render({canvasContext:canvas.getContext('2d'), viewport}).promise;
-      pages.push({dataUrl:canvas.toDataURL('image/png'), label:'Página '+n+' de '+pdf.numPages});
+      pages.push({dataUrl:await limitarPrintPegado(canvas.toDataURL('image/jpeg', 0.92)), label:'Página '+n+' de '+pdf.numPages});
       canvas.width = canvas.height = 0;
       page.cleanup();
       setSpinnerBar(12 + Math.round(n/pdf.numPages*20));
@@ -6704,9 +6705,9 @@ window.AutoCorContractDraft = {
 })();
 </script>
 
-<script src="js/auth-ui.js?v=20261127T191000Z"></script>
-<script src="js/session-sync.js?v=20261127T191000Z"></script>
-<script src="js/workflow.js?v=20261127T191000Z"></script>
-<script src="js/workflow-adapters.js?v=20261127T191000Z"></script>
+<script src="js/auth-ui.js?v=20261223T170500Z"></script>
+<script src="js/session-sync.js?v=20261223T170500Z"></script>
+<script src="js/workflow.js?v=20261223T170500Z"></script>
+<script src="js/workflow-adapters.js?v=20261223T170500Z"></script>
 </body>
 </html>
