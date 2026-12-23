@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261223T170500Z">
-<script src="js/auto-update.js?v=20261223T170500Z"></script>
+<meta name="autocor-version" content="20261223T172500Z">
+<script src="js/auto-update.js?v=20261223T172500Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AUTOCOR | Contratos</title>
@@ -895,14 +895,14 @@
     .validate-toast.visible{transform:translate(0,0)}
   }
 </style>
-<script src="js/api-config.js?v=20261223T170500Z"></script>
-<script src="js/apps-script-transport.js?v=20261223T170500Z"></script>
-<script src="js/api-client.js?v=20261223T170500Z"></script>
-<script src="js/gemini-client.js?v=20261223T170500Z"></script>
-<script src="js/document-extraction.js?v=20261223T170500Z"></script>
-<script src="js/expediente.js?v=20261223T170500Z"></script>
+<script src="js/api-config.js?v=20261223T172500Z"></script>
+<script src="js/apps-script-transport.js?v=20261223T172500Z"></script>
+<script src="js/api-client.js?v=20261223T172500Z"></script>
+<script src="js/gemini-client.js?v=20261223T172500Z"></script>
+<script src="js/document-extraction.js?v=20261223T172500Z"></script>
+<script src="js/expediente.js?v=20261223T172500Z"></script>
 <style>.vc-needs-review{background:#fff7ed!important;outline:2px solid #f59e0b;border-radius:6px;padding:6px}</style>
-<link rel="stylesheet" href="js/navigation.css?v=20261223T170500Z">
+<link rel="stylesheet" href="js/navigation.css?v=20261223T172500Z">
 </head>
 <body>
 
@@ -1542,9 +1542,9 @@
 <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.50.0/build/docxtemplater.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="js/cuv-parser.js?v=20261223T170500Z"></script>
-<script src="js/contrato-templates.js?v=20261223T170500Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
-<script src="js/generador-contratos.js?v=20261223T170500Z"></script>
+<script src="js/cuv-parser.js?v=20261223T172500Z"></script>
+<script src="js/contrato-templates.js?v=20261223T172500Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
+<script src="js/generador-contratos.js?v=20261223T172500Z"></script>
 <script>
 /* ════════════════════════════════════════════════════════════════
    CONTRATOS — lógica principal
@@ -2909,7 +2909,9 @@ function postProcesarMatriculaConfiabilidad(d, origins, ocrText){
   } else if(d.cedulaRuc && !ced){
     origins.cedulaRuc = 'review';
   } else if(ced){
-    var ctx = validarCedulaMatriculaPorOCR(ced, ocrText || '');
+    // Sin OCR (la IA leyó la matrícula) no hay contexto que revisar: se confía en la IA
+    // y solo se marca para revisión si no coincide con la cédula del propietario.
+    var ctx = ocrText ? validarCedulaMatriculaPorOCR(ced, ocrText) : { ok:true, reason:'sin-ocr' };
     if(ctx.reason === 'contexto-telefono'){
       d.cedulaRuc = '';
       origins.cedulaRuc = 'none';
@@ -3426,8 +3428,8 @@ async function _procesarMatriculaPaste(){
 
     var textoFrontal = '', textoReverso = '';
     var missing = getMissingFields(d, fields, origins);
-    var needsOcrValidation = !!(d.cedulaRuc || d.chasis || d.motor);
-    if(missing.length>0 || needsOcrValidation){
+    // El OCR del navegador es lento: solo se usa si la IA no pudo leer la matrícula.
+    if(missing.length>0 && aiAplicados.length===0){
       if(imgs.frontal){
         spinnerMsg('OCR de respaldo en matrícula frontal...');
         setSpinnerBar(58);
@@ -3864,8 +3866,9 @@ async function procesarIaFirst(opts){
   }
 
   let missing = getMissingFields(d, fields, origins);
-  const needsOcrValidation = tipo === 'matricula' && !!(d.cedulaRuc || d.chasis || d.motor);
-  const shouldUseOcr = missing.length>0 || needsOcrValidation;
+  // El OCR del navegador es lento: solo se usa si la IA no pudo leer el documento.
+  const needsOcrValidation = false;
+  const shouldUseOcr = missing.length>0 && aiAplicados.length===0;
 
   if(shouldUseOcr){
     try{
@@ -6705,9 +6708,9 @@ window.AutoCorContractDraft = {
 })();
 </script>
 
-<script src="js/auth-ui.js?v=20261223T170500Z"></script>
-<script src="js/session-sync.js?v=20261223T170500Z"></script>
-<script src="js/workflow.js?v=20261223T170500Z"></script>
-<script src="js/workflow-adapters.js?v=20261223T170500Z"></script>
+<script src="js/auth-ui.js?v=20261223T172500Z"></script>
+<script src="js/session-sync.js?v=20261223T172500Z"></script>
+<script src="js/workflow.js?v=20261223T172500Z"></script>
+<script src="js/workflow-adapters.js?v=20261223T172500Z"></script>
 </body>
 </html>
