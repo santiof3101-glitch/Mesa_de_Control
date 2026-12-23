@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261223T190500Z">
-<script src="js/auto-update.js?v=20261223T190500Z"></script>
+<meta name="autocor-version" content="20261223T191500Z">
+<script src="js/auto-update.js?v=20261223T191500Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AUTOCOR | Contratos</title>
@@ -162,6 +162,8 @@
   }
   .upload-zone:hover,.upload-zone.drag-over{border-color:var(--navy);background:#eef2f8}
   .upload-zone input[type="file"]{display:none}
+  /* La papeleta de votación ya no se solicita en Validación de documentos. */
+  .doc-card[data-type="papeleta-prop"],.doc-card[data-type="papeleta-cony"]{display:none!important}
   .upload-label{font-size:12px;color:#6b7280;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
   .upload-label svg{width:22px;height:22px;stroke:#9ca3af;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
@@ -958,14 +960,14 @@
     .validate-toast.visible{transform:translate(0,0)}
   }
 </style>
-<script src="js/api-config.js?v=20261223T190500Z"></script>
-<script src="js/apps-script-transport.js?v=20261223T190500Z"></script>
-<script src="js/api-client.js?v=20261223T190500Z"></script>
-<script src="js/gemini-client.js?v=20261223T190500Z"></script>
-<script src="js/document-extraction.js?v=20261223T190500Z"></script>
-<script src="js/expediente.js?v=20261223T190500Z"></script>
+<script src="js/api-config.js?v=20261223T191500Z"></script>
+<script src="js/apps-script-transport.js?v=20261223T191500Z"></script>
+<script src="js/api-client.js?v=20261223T191500Z"></script>
+<script src="js/gemini-client.js?v=20261223T191500Z"></script>
+<script src="js/document-extraction.js?v=20261223T191500Z"></script>
+<script src="js/expediente.js?v=20261223T191500Z"></script>
 <style>.vc-needs-review{background:#fff7ed!important;outline:2px solid #f59e0b;border-radius:6px;padding:6px}</style>
-<link rel="stylesheet" href="js/navigation.css?v=20261223T190500Z">
+<link rel="stylesheet" href="js/navigation.css?v=20261223T191500Z">
 </head>
 <body>
 
@@ -1605,9 +1607,9 @@
 <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.50.0/build/docxtemplater.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="js/cuv-parser.js?v=20261223T190500Z"></script>
-<script src="js/contrato-templates.js?v=20261223T190500Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
-<script src="js/generador-contratos.js?v=20261223T190500Z"></script>
+<script src="js/cuv-parser.js?v=20261223T191500Z"></script>
+<script src="js/contrato-templates.js?v=20261223T191500Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
+<script src="js/generador-contratos.js?v=20261223T191500Z"></script>
 <script>
 /* ════════════════════════════════════════════════════════════════
    CONTRATOS — lógica principal
@@ -4148,8 +4150,9 @@ function renderResultsSection(){
     { tipo:'cedula-cony', iconClass:'cedula-c',  label:'Cédula Cónyuge',     optional:false, fields:camposCedula(), visible:_flujoEsConyugal() },
     { tipo:'cuv',         iconClass:'cuv',        label:'Certificado Único Vehicular', optional:true, fields:camposCuv() },
     { tipo:'matricula',   iconClass:'matricula',  label:'Matrícula Vehicular',optional:false, fields:camposMatricula() },
-    { tipo:'papeleta-prop', iconClass:'cedula', label:'Papeleta de votación titular', optional:true, fields:camposPapeleta() },
-    { tipo:'papeleta-cony', iconClass:'cedula-c', label:'Papeleta de votación cónyuge', optional:false, fields:camposPapeleta(), visible:_flujoEsConyugal() },
+    // La papeleta de votación ya no se solicita: no se muestran sus bloques.
+    { tipo:'papeleta-prop', iconClass:'cedula', label:'Papeleta de votación titular', optional:true, fields:camposPapeleta(), visible:false },
+    { tipo:'papeleta-cony', iconClass:'cedula-c', label:'Papeleta de votación cónyuge', optional:false, fields:camposPapeleta(), visible:false },
     { tipo:'notaria',     iconClass:'notaria',    label:'Print Notaría',      optional:true, fields:camposNotaria() }
   ];
 
@@ -5796,7 +5799,7 @@ function _refreshValidateAllBar(){
     var labels = faltantes.map(function(t){ return tipoLabel(t); });
     if(faltantes.length === OBLIGATORIOS.length){
       sub.textContent = flujoContrato.tipoPersona === 'juridica'
-        ? 'Carga o pega los documentos obligatorios: RUC, Cédula del representante y Matrícula. Papeleta, CUV y Print de Notaría son opcionales.'
+        ? 'Carga o pega los documentos obligatorios: RUC, Cédula del representante y Matrícula. CUV y Print de Notaría son opcionales.'
         : (_flujoEsConyugal()
           ? 'Carga o pega los documentos obligatorios: Cédula titular, Cédula del cónyuge y Matrícula.'
           : 'Carga o pega los documentos obligatorios: Cédula titular y Matrícula.');
@@ -6906,9 +6909,9 @@ window.AutoCorContractDraft = {
 })();
 </script>
 
-<script src="js/auth-ui.js?v=20261223T190500Z"></script>
-<script src="js/session-sync.js?v=20261223T190500Z"></script>
-<script src="js/workflow.js?v=20261223T190500Z"></script>
-<script src="js/workflow-adapters.js?v=20261223T190500Z"></script>
+<script src="js/auth-ui.js?v=20261223T191500Z"></script>
+<script src="js/session-sync.js?v=20261223T191500Z"></script>
+<script src="js/workflow.js?v=20261223T191500Z"></script>
+<script src="js/workflow-adapters.js?v=20261223T191500Z"></script>
 </body>
 </html>
