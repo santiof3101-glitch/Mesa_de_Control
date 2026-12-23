@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261223T174500Z">
-<script src="js/auto-update.js?v=20261223T174500Z"></script>
+<meta name="autocor-version" content="20261223T180000Z">
+<script src="js/auto-update.js?v=20261223T180000Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AUTOCOR | Contratos</title>
@@ -478,6 +478,15 @@
   .vc2 .vc2-doc.bad{background:#fbe8e8;border-color:#f0c9c9}
   .vc2 .vc2-doc.bad em,.vc2 .vc2-doc.bad code{color:#a3161c}
   .vc2 .vc2-doc .tag{font-size:10px;font-weight:800;color:#a3161c;background:#fff;border-radius:999px;padding:1px 6px;border:1px solid #f0c9c9}
+  .vc2 .vc2-edit{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;background:#f7f8fa;border:1px solid #eceef1;border-radius:10px;padding:8px 10px}
+  .vc2 .vc2-edit label{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#5f6168}
+  .vc2 .vc2-input{flex:1;min-width:200px;font-family:Consolas,Monaco,monospace;font-size:14px;font-weight:700;color:#1f2328;border:1px solid #cfd8e6;background:#fff;border-radius:8px;padding:7px 10px;outline:none}
+  .vc2 .vc2-input:focus{border-color:#d71920;box-shadow:0 0 0 3px rgba(215,25,32,.12)}
+  .vc2 .vc2-apply{border:none;background:#d71920;color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:8px 12px;cursor:pointer}
+  .vc2 .vc2-apply:hover{background:#b3121a}
+  .vc2 .vc2-fixed{background:#eef7f1;border:1px solid #d3e8da;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#25613c;display:flex;flex-direction:column;gap:4px}
+  .vc2 .vc2-fixed code{font-family:Consolas,Monaco,monospace;font-weight:700;color:#1f2328}
+  .vc2 .vc2-fixed s{color:#8a919b}
   .vc2 details{border:1px solid #e6e8ec;border-radius:12px;background:#fff}
   .vc2 summary{cursor:pointer;list-style:none;padding:11px 14px;font-size:12.5px;font-weight:800;color:#2c2e33;display:flex;align-items:center;gap:8px}
   .vc2 summary::-webkit-details-marker{display:none}
@@ -949,14 +958,14 @@
     .validate-toast.visible{transform:translate(0,0)}
   }
 </style>
-<script src="js/api-config.js?v=20261223T174500Z"></script>
-<script src="js/apps-script-transport.js?v=20261223T174500Z"></script>
-<script src="js/api-client.js?v=20261223T174500Z"></script>
-<script src="js/gemini-client.js?v=20261223T174500Z"></script>
-<script src="js/document-extraction.js?v=20261223T174500Z"></script>
-<script src="js/expediente.js?v=20261223T174500Z"></script>
+<script src="js/api-config.js?v=20261223T180000Z"></script>
+<script src="js/apps-script-transport.js?v=20261223T180000Z"></script>
+<script src="js/api-client.js?v=20261223T180000Z"></script>
+<script src="js/gemini-client.js?v=20261223T180000Z"></script>
+<script src="js/document-extraction.js?v=20261223T180000Z"></script>
+<script src="js/expediente.js?v=20261223T180000Z"></script>
 <style>.vc-needs-review{background:#fff7ed!important;outline:2px solid #f59e0b;border-radius:6px;padding:6px}</style>
-<link rel="stylesheet" href="js/navigation.css?v=20261223T174500Z">
+<link rel="stylesheet" href="js/navigation.css?v=20261223T180000Z">
 </head>
 <body>
 
@@ -1596,9 +1605,9 @@
 <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.50.0/build/docxtemplater.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="js/cuv-parser.js?v=20261223T174500Z"></script>
-<script src="js/contrato-templates.js?v=20261223T174500Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
-<script src="js/generador-contratos.js?v=20261223T174500Z"></script>
+<script src="js/cuv-parser.js?v=20261223T180000Z"></script>
+<script src="js/contrato-templates.js?v=20261223T180000Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
+<script src="js/generador-contratos.js?v=20261223T180000Z"></script>
 <script>
 /* ════════════════════════════════════════════════════════════════
    CONTRATOS — lógica principal
@@ -4131,6 +4140,7 @@ function renderResultsSection(){
 
   const grid = document.getElementById('resultsGrid');
   grid.innerHTML = '';
+  try{ vcCorregirConNotaria(); }catch(e){ console.warn('[VC] corrección con Notaría', e); }
 
   const configs = [
     { tipo:'ruc',         iconClass:'cuv',        label:'RUC Empresa', optional:false, fields:camposRuc(), visible:flujoContrato.tipoPersona==='juridica' },
@@ -4332,6 +4342,83 @@ function getValidacionesCruzadas(){
       ]
     }
   ];
+}
+
+
+/* ── Edición desde la validación cruzada y corrección con el Print Notaría ──
+   Dónde escribir cada dato en cada documento (los nombres de la cédula no se escriben:
+   apellidos y nombres van separados y no se pueden dividir con seguridad). */
+const VC_ESCRITURA = {
+  propietario:{ cuv:'propietario', matricula:'propietario', notaria:'nombrePropietario', 'papeleta-prop':'nombreCompleto', ruc:'razonSocial' },
+  identificacionPropietario:{ 'cedula-prop':'numeroCedula', cuv:'cedula', matricula:'cedulaRuc', notaria:'identificacionPropietario', 'papeleta-prop':'numeroCedula', ruc:'numeroRuc' },
+  representanteLegal:{ ruc:'representanteLegal', 'papeleta-prop':'nombreCompleto' },
+  cedulaRepresentante:{ ruc:'cedulaRepresentante', 'cedula-prop':'numeroCedula', 'papeleta-prop':'numeroCedula' },
+  cedulaConyuge:{ 'cedula-cony':'numeroCedula', 'papeleta-cony':'numeroCedula' },
+  fechaSufragioProp:{ 'papeleta-prop':'fechaSufragio' },
+  fechaSufragioCony:{ 'papeleta-cony':'fechaSufragio' },
+  placa:{ cuv:'placa', matricula:'placa', notaria:'placa' },
+  marca:{ cuv:'marca', matricula:'marca', notaria:'marca' },
+  modelo:{ cuv:'modelo', matricula:'modelo', notaria:'modelo' },
+  anio:{ cuv:'anio', matricula:'anio', notaria:'anio' },
+  chasis:{ cuv:'chasis', matricula:'chasis', notaria:'serialChasis' },
+  motor:{ cuv:'motor', matricula:'motor', notaria:'numeroMotor' },
+  color:{ cuv:'color', matricula:'color' }
+};
+function vcEscribir(campo, tipo, valor, origen){
+  const key = (VC_ESCRITURA[campo] || {})[tipo];
+  const d = datos[tipo];
+  if(!key || !d) return false;
+  d[key] = String(valor || '').trim();
+  if(!d._origins) d._origins = {};
+  d._origins[key] = d[key] ? origen : 'none';
+  return true;
+}
+/* Aplica un valor a todos los documentos cargados de ese dato (edición del usuario). */
+function vcAplicarEnTodos(campo, valor){
+  const v = String(valor || '').trim();
+  if(!v) return 0;
+  let n = 0;
+  getValidacionesCruzadas().filter(function(x){ return x.campo === campo; }).forEach(function(x){
+    x.sources.forEach(function(sx){ if(vcEscribir(campo, sx.tipo, v, 'manual')) n++; });
+  });
+  _invalidarValidacion();
+  return n;
+}
+/* Si el Print Notaría tiene el dato y otro documento difiere solo por un error de
+   digitación (muy parecido), se corrige con el valor de la Notaría. No toca ediciones manuales. */
+let vcCorreccionesNotaria = [];
+let vcNotariaRef = null;
+function vcCorregirConNotaria(){
+  const nota = datos['notaria'];
+  if(nota !== vcNotariaRef){ vcCorreccionesNotaria = []; vcNotariaRef = nota; }
+  if(!nota) return;
+  getValidacionesCruzadas().forEach(function(v){
+    const srcNota = v.sources.find(function(sx){ return sx.tipo === 'notaria'; });
+    if(!srcNota) return;
+    const ref = String(srcNota.getValue(nota) || '').trim();
+    const refKey = (VC_ESCRITURA[v.campo] || {}).notaria;
+    if(!ref || (refKey && nota._origins && nota._origins[refKey] === 'review')) return;
+    const refNorm = normalizarValor(ref);
+    v.sources.forEach(function(sx){
+      if(sx.tipo === 'notaria' || !datos[sx.tipo]) return;
+      const key = (VC_ESCRITURA[v.campo] || {})[sx.tipo];
+      if(!key) return;
+      const d = datos[sx.tipo];
+      if(d._origins && d._origins[key] === 'manual') return;
+      const actual = String(sx.getValue(d) || '').trim();
+      if(!actual) return;
+      const norm = normalizarValor(actual);
+      if(norm === refNorm) return;
+      const largo = Math.max(norm.length, refNorm.length);
+      const sim = similitudCadena(norm, refNorm);
+      // Error de digitación: 1-2 caracteres distintos en datos de largo similar.
+      const errores = Math.round((1 - sim) * largo);
+      if(sim >= 0.8 && errores <= 2 && Math.abs(norm.length - refNorm.length) <= 2){
+        vcEscribir(v.campo, sx.tipo, ref, 'notaria');
+        vcCorreccionesNotaria.push({ label:v.label, tipo:sx.tipo, antes:actual, despues:ref });
+      }
+    });
+  });
 }
 
 const TIPO_LABEL_VC = {
@@ -4711,6 +4798,13 @@ function renderValidacionCruzada(){
     '</div>'+
     '<div class="vc2-body">';
 
+  if(vcCorreccionesNotaria.length){
+    const vistos = {};
+    const lista = vcCorreccionesNotaria.filter(function(c){ const k=c.label+c.tipo+c.despues; if(vistos[k]) return false; vistos[k]=1; return true; });
+    html += '<div class="vc2-fixed"><b>✓ Corregido automáticamente con el Print Notaría</b>'+
+      lista.map(function(c){ return '<div>'+escHtml(c.label)+' en '+escHtml(docLbl(c.tipo))+': <s>'+escHtml(c.antes)+'</s> → <code>'+escHtml(c.despues)+'</code></div>'; }).join('')+
+      '</div>';
+  }
   if(porRevisar.length){
     html += '<div class="vc2-label">Por revisar</div>';
     porRevisar.forEach(function(r){
@@ -4734,8 +4828,13 @@ function renderValidacionCruzada(){
           '<div class="vc2-why">'+escHtml(r.estado==='majority' && (r.sospechosos||[]).length && !/error/i.test(r.mensaje||'')
             ? 'No coincide: '+(r.sospechosos||[]).map(docLbl).join(', ')
             : cap(r.mensaje))+'</div></div>'+
-          (r.sugerido ? '<div class="vc2-sug">'+(r.valores.length>1?'Valor sugerido':'Valor leído')+':<b>'+escHtml(r.sugerido)+'</b></div>' : '')+
           '<div class="vc2-docs">'+chips+'</div>'+
+          '<div class="vc2-edit"><label>'+(r.valores.length>1?'Valor correcto':'Corregir valor')+'</label>'+
+            '<input type="text" class="vc2-input" data-campo="'+escHtml(r.campo)+'" value="'+escHtml(r.sugerido || '')+'">'+
+            ((VC_ESCRITURA[r.campo] && r.sources.filter(function(sx){ return datos[sx.tipo] && VC_ESCRITURA[r.campo][sx.tipo]; }).length > 1)
+              ? '<button type="button" class="vc2-apply" data-campo="'+escHtml(r.campo)+'">Aplicar en todos los documentos</button>'
+              : '<button type="button" class="vc2-apply" data-campo="'+escHtml(r.campo)+'">Guardar corrección</button>')+
+          '</div>'+
         '</div>';
     });
   } else if(coinciden.length){
@@ -4760,6 +4859,19 @@ function renderValidacionCruzada(){
   }
   html += '</div>';
   cont.innerHTML = html;
+  cont.querySelectorAll('.vc2-apply').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const campo = btn.dataset.campo;
+      const input = cont.querySelector('.vc2-input[data-campo="'+campo+'"]');
+      const n = vcAplicarEnTodos(campo, input ? input.value : '');
+      if(!n){ alert('Escribe el valor correcto antes de aplicarlo.'); return; }
+      renderResultsSection();
+    });
+  });
+  cont.querySelectorAll('.vc2-input').forEach(function(inp){
+    inp.addEventListener('input', function(){ inp.value = inp.value.toUpperCase(); });
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); const b = cont.querySelector('.vc2-apply[data-campo="'+inp.dataset.campo+'"]'); if(b) b.click(); } });
+  });
   // Señalar solo los campos que requieren revisión, sin aceptar automáticamente la mayoría.
   const aliases = {
     propietario:['propietario','nombrePropietario','apellidos','nombres','nombreCompleto','razonSocial'],
@@ -4958,6 +5070,7 @@ function renderOriginBadge(origin){
     'ai-front':  {cls:'ai',  txt:'IA FRONTAL'},
     'ai-back':   {cls:'ai',  txt:'IA REVERSO'},
     'manual': {cls:'manual', txt:'MANUAL'},
+    'notaria': {cls:'manual', txt:'CORREGIDO CON NOTARÍA'},
     'review': {cls:'review', txt:'REQUIERE REVISIÓN'},
     'none':   {cls:'none',   txt:'NO DETECTADO'}
   };
@@ -6783,9 +6896,9 @@ window.AutoCorContractDraft = {
 })();
 </script>
 
-<script src="js/auth-ui.js?v=20261223T174500Z"></script>
-<script src="js/session-sync.js?v=20261223T174500Z"></script>
-<script src="js/workflow.js?v=20261223T174500Z"></script>
-<script src="js/workflow-adapters.js?v=20261223T174500Z"></script>
+<script src="js/auth-ui.js?v=20261223T180000Z"></script>
+<script src="js/session-sync.js?v=20261223T180000Z"></script>
+<script src="js/workflow.js?v=20261223T180000Z"></script>
+<script src="js/workflow-adapters.js?v=20261223T180000Z"></script>
 </body>
 </html>
