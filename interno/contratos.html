@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261223T180000Z">
-<script src="js/auto-update.js?v=20261223T180000Z"></script>
+<meta name="autocor-version" content="20261223T190500Z">
+<script src="js/auto-update.js?v=20261223T190500Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AUTOCOR | Contratos</title>
@@ -958,14 +958,14 @@
     .validate-toast.visible{transform:translate(0,0)}
   }
 </style>
-<script src="js/api-config.js?v=20261223T180000Z"></script>
-<script src="js/apps-script-transport.js?v=20261223T180000Z"></script>
-<script src="js/api-client.js?v=20261223T180000Z"></script>
-<script src="js/gemini-client.js?v=20261223T180000Z"></script>
-<script src="js/document-extraction.js?v=20261223T180000Z"></script>
-<script src="js/expediente.js?v=20261223T180000Z"></script>
+<script src="js/api-config.js?v=20261223T190500Z"></script>
+<script src="js/apps-script-transport.js?v=20261223T190500Z"></script>
+<script src="js/api-client.js?v=20261223T190500Z"></script>
+<script src="js/gemini-client.js?v=20261223T190500Z"></script>
+<script src="js/document-extraction.js?v=20261223T190500Z"></script>
+<script src="js/expediente.js?v=20261223T190500Z"></script>
 <style>.vc-needs-review{background:#fff7ed!important;outline:2px solid #f59e0b;border-radius:6px;padding:6px}</style>
-<link rel="stylesheet" href="js/navigation.css?v=20261223T180000Z">
+<link rel="stylesheet" href="js/navigation.css?v=20261223T190500Z">
 </head>
 <body>
 
@@ -1605,9 +1605,9 @@
 <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
 <script src="https://unpkg.com/docxtemplater@3.50.0/build/docxtemplater.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="js/cuv-parser.js?v=20261223T180000Z"></script>
-<script src="js/contrato-templates.js?v=20261223T180000Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
-<script src="js/generador-contratos.js?v=20261223T180000Z"></script>
+<script src="js/cuv-parser.js?v=20261223T190500Z"></script>
+<script src="js/contrato-templates.js?v=20261223T190500Z" onerror="console.warn('[Contratos] contrato-templates.js no encontrado — generación de contratos no disponible')"></script>
+<script src="js/generador-contratos.js?v=20261223T190500Z"></script>
 <script>
 /* ════════════════════════════════════════════════════════════════
    CONTRATOS — lógica principal
@@ -4219,7 +4219,17 @@ function valoresIguales(a, b){
 }
 
 /* Definición de las validaciones cruzadas */
+/* La papeleta de votación no participa en la validación entre documentos:
+   ni se compara con los demás ni se revisa su fecha de sufragio. */
 function getValidacionesCruzadas(){
+  return _getValidacionesCruzadasTodas()
+    .filter(function(v){ return v.campo !== 'fechaSufragioProp' && v.campo !== 'fechaSufragioCony'; })
+    .map(function(v){
+      return Object.assign({}, v, { sources: v.sources.filter(function(sx){ return !/^papeleta-/.test(sx.tipo); }) });
+    })
+    .filter(function(v){ return v.sources.length > 0; });
+}
+function _getValidacionesCruzadasTodas(){
   const juridica = flujoContrato.tipoPersona === 'juridica';
   // Cada validación: campo, label, modo (estricto|nombre), y los "sources" (doc tipo + cómo extraer el valor)
   return [
@@ -6896,9 +6906,9 @@ window.AutoCorContractDraft = {
 })();
 </script>
 
-<script src="js/auth-ui.js?v=20261223T180000Z"></script>
-<script src="js/session-sync.js?v=20261223T180000Z"></script>
-<script src="js/workflow.js?v=20261223T180000Z"></script>
-<script src="js/workflow-adapters.js?v=20261223T180000Z"></script>
+<script src="js/auth-ui.js?v=20261223T190500Z"></script>
+<script src="js/session-sync.js?v=20261223T190500Z"></script>
+<script src="js/workflow.js?v=20261223T190500Z"></script>
+<script src="js/workflow-adapters.js?v=20261223T190500Z"></script>
 </body>
 </html>
