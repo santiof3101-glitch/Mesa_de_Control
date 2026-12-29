@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261229T001500Z">
-<script src="js/auto-update.js?v=20261229T001500Z"></script>
+<meta name="autocor-version" content="20261229T231500Z">
+<script src="js/auto-update.js?v=20261229T231500Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartilla de Descuentos AUTOCOR</title>
@@ -196,10 +196,16 @@ body.doc-feria .document{border-top:4px solid #E53F2E;}
 /* ── IMPRESIÓN / PDF ──────────────────────────────────── */
 @media print{
   /* Página */
-  @page{size:A4 portrait;margin:9mm 10mm 16mm 10mm;
-    /* Cajas vacías: evitan que el navegador imprima su propio encabezado (título y enlace). */
-    @top-left{content:" ";} @top-center{content:" ";} @top-right{content:" ";}
-  }
+  /* Margen cero: así ningún navegador (Chrome, Edge, versiones antiguas) tiene espacio para
+     imprimir su propio encabezado o pie (título, enlace, fecha). Los márgenes y el pie corporativo
+     se recrean dentro del documento con .print-frame, que se repite en cada hoja. */
+  @page{size:A4 portrait;margin:0;}
+  .print-frame{width:100%;border-collapse:collapse;border-spacing:0;}
+  .print-frame > thead > tr > td,.print-frame > tfoot > tr > td,.print-frame > tbody > tr > td{padding:0 10mm !important;border:none !important;background:transparent !important;}
+  .print-frame .pf-top{height:9mm;}
+  .print-frame .pf-foot{display:flex;align-items:stretch;height:7mm;margin:3mm 0 5mm;font:700 7.5pt Arial,Helvetica,sans-serif;letter-spacing:.12em;color:#fff;}
+  .print-frame .pf-foot .pf-l{flex:1;display:flex;align-items:center;padding-left:4mm;background:#2c2e33;}
+  .print-frame .pf-foot .pf-r{display:flex;align-items:center;justify-content:flex-end;padding:0 4mm;min-width:34mm;background:#d71920;letter-spacing:.06em;}
   html{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
   /* Ocultar el badge de autollenado en impresión y captura PDF */
   .expediente-badge{display:none !important;}
@@ -222,7 +228,8 @@ body.doc-feria .document{border-top:4px solid #E53F2E;}
   /* Cabecera */
   .header{align-items:flex-start !important;grid-template-columns:140px minmax(0,1fr) 140px !important;gap:8px !important;padding-bottom:10px !important;}
   .header-left{align-items:flex-start !important;}
-  #logoAutocor{height:52px !important;}
+  /* Sin sombra al imprimir: los filtros CSS hacen que el navegador imprima el logo borroso. */
+  #logoAutocor{height:52px !important;filter:none !important;image-rendering:auto;}
   .title{font-size:18px !important;line-height:1.02 !important;}
   .title-line1{white-space:nowrap !important;}
   .subtitle{font-size:10px !important;margin-top:2px !important;}
@@ -727,11 +734,11 @@ body.doc-corp .document::after{content:attr(data-footer);display:block;margin:14
 }
 #prefCondBox[hidden]{display:none !important;}
 </style>
-<script src="js/api-config.js?v=20261229T001500Z"></script>
-<script src="js/apps-script-transport.js?v=20261229T001500Z"></script>
-<script src="js/api-client.js?v=20261229T001500Z"></script>
-<script src="js/expediente.js?v=20261229T001500Z"></script>
-<link rel="stylesheet" href="js/navigation.css?v=20261229T001500Z">
+<script src="js/api-config.js?v=20261229T231500Z"></script>
+<script src="js/apps-script-transport.js?v=20261229T231500Z"></script>
+<script src="js/api-client.js?v=20261229T231500Z"></script>
+<script src="js/expediente.js?v=20261229T231500Z"></script>
+<link rel="stylesheet" href="js/navigation.css?v=20261229T231500Z">
 </head>
 <body>
 
@@ -1264,7 +1271,9 @@ function setTitulo(tipo){
     document.head.appendChild(pageStyle);
   }
   const cssText = footerText.replace(/\\/g, "").replace(/"/g, "'");
-  pageStyle.textContent = `@page{margin-bottom:14mm;@bottom-left{content:"${cssText}";vertical-align:middle;padding-left:4mm;color:#ffffff;background:#2c2e33;font:700 7.5pt Arial,Helvetica,sans-serif;letter-spacing:.12em;margin:3mm 0 4mm;}@bottom-right{content:"Página " counter(page) " de " counter(pages);vertical-align:middle;padding-right:4mm;color:#ffffff;background:#d71920;font:700 7.5pt Arial,Helvetica,sans-serif;margin:3mm 0 4mm;width:34mm;text-align:right;}}`;
+  // El pie ahora va dentro del documento (ver .print-frame); la hoja no lleva margen.
+  pageStyle.textContent = "";
+  void cssText;
   if (doc) doc.dataset.footer = "AUTOCOR  ·  Siempre nuevos  ·  " + ({ cartilla: "Cartilla de descuentos", liquidacion: "Liquidación", feria: "Liquidación Cliente Preferencial" }[tipo] || "Control de saneamientos");
 }
 
@@ -5004,8 +5013,49 @@ document.addEventListener('paste', function(e){
 </script>
 
 
-<script src="js/session-sync.js?v=20261229T001500Z"></script>
-<script src="js/workflow.js?v=20261229T001500Z"></script>
-<script src="js/workflow-adapters.js?v=20261229T001500Z"></script>
+<script src="js/session-sync.js?v=20261229T231500Z"></script>
+<script src="js/workflow.js?v=20261229T231500Z"></script>
+<script src="js/workflow-adapters.js?v=20261229T231500Z"></script>
+
+<script>
+/* Marco de impresión: márgenes y pie corporativo dentro del documento, repetidos en cada hoja
+   (thead/tfoot de una tabla se repiten en todas las páginas impresas). */
+(function(){
+  var frame = null, marca = null;
+  function armar(){
+    if(frame) return;
+    var doc = document.querySelector('.document');
+    if(!doc || !doc.parentNode) return;
+    marca = document.createComment('pos-document');
+    doc.parentNode.insertBefore(marca, doc);
+    frame = document.createElement('table');
+    frame.className = 'print-frame';
+    frame.innerHTML = '<thead><tr><td><div class="pf-top"></div></td></tr></thead>' +
+      '<tfoot><tr><td><div class="pf-foot"><span class="pf-l"></span><span class="pf-r"></span></div></td></tr></tfoot>' +
+      '<tbody><tr><td class="pf-body"></td></tr></tbody>';
+    frame.querySelector('.pf-l').textContent = doc.dataset.footer || 'AUTOCOR  ·  Siempre nuevos';
+    var num = document.getElementById('numeroCartilla');
+    frame.querySelector('.pf-r').textContent = num ? (num.textContent || '').trim() : 'AUTOCOR';
+    marca.parentNode.insertBefore(frame, marca);
+    frame.querySelector('.pf-body').appendChild(doc);
+  }
+  function desarmar(){
+    if(!frame) return;
+    var doc = frame.querySelector('.document');
+    if(doc && marca && marca.parentNode) marca.parentNode.insertBefore(doc, marca);
+    if(marca) marca.remove();
+    frame.remove();
+    frame = null; marca = null;
+  }
+  window.addEventListener('beforeprint', armar);
+  window.addEventListener('afterprint', desarmar);
+  try{
+    var mq = window.matchMedia('print');
+    var cb = function(e){ if(e.matches) armar(); else desarmar(); };
+    if(mq.addEventListener) mq.addEventListener('change', cb); else if(mq.addListener) mq.addListener(cb);
+  }catch(_){}
+  window.AutocorPrintFrame = { armar: armar, desarmar: desarmar };
+})();
+</script>
 </body>
 </html>
