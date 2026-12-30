@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261230T221500Z">
-<script src="js/auto-update.js?v=20261230T221500Z"></script>
+<meta name="autocor-version" content="20261230T223000Z">
+<script src="js/auto-update.js?v=20261230T223000Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartilla de Descuentos AUTOCOR</title>
@@ -698,6 +698,10 @@ body.doc-corp .document::after{content:attr(data-footer);display:block;margin:14
   body.doc-corp .header-right .meta-piece{display:block;}
   body.doc-corp .title{font-size:15px !important;letter-spacing:.03em !important;}
 }
+/* Firefox no parte entre hojas un bloque con overflow oculto (deja la primera hoja en blanco). */
+@media print{
+  html,body,.page-body,.document,body.doc-corp .document{overflow:visible !important;height:auto !important;max-height:none !important;}
+}
 /* Observaciones: deben salir en el PDF/impresión (un ajuste de pantalla las ocultaba) */
 @media print{
   body #pv_obs.obs-print{display:block !important;white-space:pre-line !important;color:#1f2328 !important;}
@@ -734,11 +738,11 @@ body.doc-corp .document::after{content:attr(data-footer);display:block;margin:14
 }
 #prefCondBox[hidden]{display:none !important;}
 </style>
-<script src="js/api-config.js?v=20261230T221500Z"></script>
-<script src="js/apps-script-transport.js?v=20261230T221500Z"></script>
-<script src="js/api-client.js?v=20261230T221500Z"></script>
-<script src="js/expediente.js?v=20261230T221500Z"></script>
-<link rel="stylesheet" href="js/navigation.css?v=20261230T221500Z">
+<script src="js/api-config.js?v=20261230T223000Z"></script>
+<script src="js/apps-script-transport.js?v=20261230T223000Z"></script>
+<script src="js/api-client.js?v=20261230T223000Z"></script>
+<script src="js/expediente.js?v=20261230T223000Z"></script>
+<link rel="stylesheet" href="js/navigation.css?v=20261230T223000Z">
 </head>
 <body>
 
@@ -5013,9 +5017,9 @@ document.addEventListener('paste', function(e){
 </script>
 
 
-<script src="js/session-sync.js?v=20261230T221500Z"></script>
-<script src="js/workflow.js?v=20261230T221500Z"></script>
-<script src="js/workflow-adapters.js?v=20261230T221500Z"></script>
+<script src="js/session-sync.js?v=20261230T223000Z"></script>
+<script src="js/workflow.js?v=20261230T223000Z"></script>
+<script src="js/workflow-adapters.js?v=20261230T223000Z"></script>
 
 <script>
 /* Marco de impresión: márgenes y pie corporativo dentro del documento, repetidos en cada hoja
@@ -5024,7 +5028,7 @@ document.addEventListener('paste', function(e){
   var frame = null, marca = null;
   /* Firefox no puede partir una celda alta entre hojas (deja la primera en blanco) y solo imprime
      su encabezado si el usuario lo activa: ahí se imprime normal, con margen. */
-  var esFirefox = /firefox|fxios/i.test(navigator.userAgent) || typeof InstallTrigger !== 'undefined';
+  var esFirefox = /firefox|fxios|gecko\/\d/i.test(navigator.userAgent) || typeof InstallTrigger !== 'undefined' || (window.CSS && CSS.supports && CSS.supports('-moz-appearance','none'));
   if(esFirefox){
     var st = document.createElement('style');
     st.textContent = '@page{size:A4 portrait;margin:10mm 10mm 12mm;}';
