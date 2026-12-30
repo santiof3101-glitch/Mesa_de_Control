@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta name="autocor-version" content="20261229T231500Z">
-<script src="js/auto-update.js?v=20261229T231500Z"></script>
+<meta name="autocor-version" content="20261230T221500Z">
+<script src="js/auto-update.js?v=20261230T221500Z"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartilla de Descuentos AUTOCOR</title>
@@ -734,11 +734,11 @@ body.doc-corp .document::after{content:attr(data-footer);display:block;margin:14
 }
 #prefCondBox[hidden]{display:none !important;}
 </style>
-<script src="js/api-config.js?v=20261229T231500Z"></script>
-<script src="js/apps-script-transport.js?v=20261229T231500Z"></script>
-<script src="js/api-client.js?v=20261229T231500Z"></script>
-<script src="js/expediente.js?v=20261229T231500Z"></script>
-<link rel="stylesheet" href="js/navigation.css?v=20261229T231500Z">
+<script src="js/api-config.js?v=20261230T221500Z"></script>
+<script src="js/apps-script-transport.js?v=20261230T221500Z"></script>
+<script src="js/api-client.js?v=20261230T221500Z"></script>
+<script src="js/expediente.js?v=20261230T221500Z"></script>
+<link rel="stylesheet" href="js/navigation.css?v=20261230T221500Z">
 </head>
 <body>
 
@@ -5013,17 +5013,25 @@ document.addEventListener('paste', function(e){
 </script>
 
 
-<script src="js/session-sync.js?v=20261229T231500Z"></script>
-<script src="js/workflow.js?v=20261229T231500Z"></script>
-<script src="js/workflow-adapters.js?v=20261229T231500Z"></script>
+<script src="js/session-sync.js?v=20261230T221500Z"></script>
+<script src="js/workflow.js?v=20261230T221500Z"></script>
+<script src="js/workflow-adapters.js?v=20261230T221500Z"></script>
 
 <script>
 /* Marco de impresión: márgenes y pie corporativo dentro del documento, repetidos en cada hoja
    (thead/tfoot de una tabla se repiten en todas las páginas impresas). */
 (function(){
   var frame = null, marca = null;
+  /* Firefox no puede partir una celda alta entre hojas (deja la primera en blanco) y solo imprime
+     su encabezado si el usuario lo activa: ahí se imprime normal, con margen. */
+  var esFirefox = /firefox|fxios/i.test(navigator.userAgent) || typeof InstallTrigger !== 'undefined';
+  if(esFirefox){
+    var st = document.createElement('style');
+    st.textContent = '@page{size:A4 portrait;margin:10mm 10mm 12mm;}';
+    document.head.appendChild(st);
+  }
   function armar(){
-    if(frame) return;
+    if(frame || esFirefox) return;
     var doc = document.querySelector('.document');
     if(!doc || !doc.parentNode) return;
     marca = document.createComment('pos-document');
